@@ -89,7 +89,7 @@ export function FoundersSection() {
               </div>
             </div>
             <Link
-              href="/#contact"
+              href="/contact"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gold-300 text-maroon-950 font-bold text-sm hover:bg-cream transition-colors shrink-0 shadow-md"
             >
               Schedule a Visit

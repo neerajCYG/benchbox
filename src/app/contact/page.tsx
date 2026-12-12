@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
 import { ContactSection } from "@/components/ContactSection";
 
 export const metadata: Metadata = {
@@ -9,8 +10,13 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="pt-20">
+    <>
+      <PageHeader
+        eyebrow="Get In Touch"
+        title="Bring BenchBox to Your School"
+        subtitle="Whether you are a school administrator, parent committee member, or guardian—leave your details and our team will reach out promptly."
+      />
       <ContactSection />
-    </div>
+    </>
   );
 }

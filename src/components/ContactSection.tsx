@@ -10,11 +10,16 @@ import {
   MessageSquare,
   Send,
   CheckCircle2,
+  AlertCircle,
+  Loader2,
   MapPin,
   Award,
   Clock,
 } from "lucide-react";
-import { SectionHeader, FadeIn, EASE_SMOOTH } from "./MotionPrimitives";
+import { FadeIn, EASE_SMOOTH } from "./MotionPrimitives";
+
+const RECIPIENT_EMAIL = "primeplatefoodsllp@gmail.com";
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
 
 interface FormState {
   name: string;
@@ -39,7 +44,9 @@ export function ContactSection() {
     message: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -56,15 +63,54 @@ export function ContactSection() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError(null);
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          organization: form.organization.trim() || "Not specified",
+          message: form.message.trim() || "No additional message provided.",
+          _subject: `New BenchBox Inquiry from ${form.name.trim()}`,
+          _template: "table",
+          _captcha: "false",
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === "false") {
+        throw new Error(
+          data.message || "Unable to send your inquiry right now."
+        );
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Network error while sending inquiry.";
+      setSubmitError(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -76,29 +122,28 @@ export function ContactSection() {
       message: "",
     });
     setErrors({});
+    setSubmitError(null);
     setSubmitted(false);
   };
+
+  const mailtoHref = `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(
+    `BenchBox Inquiry from ${form.name || "Website Visitor"}`
+  )}&body=${encodeURIComponent(
+    `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nSchool/Role: ${form.organization}\n\nMessage:\n${form.message}`
+  )}`;
 
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 bg-cream border-t border-warm-border relative overflow-hidden"
+      className="py-16 sm:py-24 bg-cream relative overflow-hidden"
     >
-      {/* Subtle decorative wash */}
       <div
         aria-hidden="true"
         className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full bg-maroon-900/[0.04] blur-3xl pointer-events-none"
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Get In Touch"
-          title="Bring BenchBox to Your School"
-          subtitle="Whether you are a school administrator, parent committee member, or guardian—leave your details and our team will reach out promptly."
-          align="center"
-        />
-
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto">
           {/* Left Info Panel */}
           <FadeIn className="lg:col-span-5" x={-20} y={0}>
             <div className="h-full p-7 sm:p-9 rounded-3xl bg-maroon-900 text-cream shadow-xl flex flex-col justify-between relative overflow-hidden">
@@ -119,6 +164,23 @@ export function ContactSection() {
                 </p>
 
                 <div className="mt-8 space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-cream/10 text-gold-300 flex items-center justify-center shrink-0">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">
+                        Direct Email
+                      </p>
+                      <a
+                        href={`mailto:${RECIPIENT_EMAIL}`}
+                        className="text-sm text-cream/95 hover:text-gold-300 transition-colors mt-0.5 block break-all"
+                      >
+                        {RECIPIENT_EMAIL}
+                      </a>
+                    </div>
+                  </div>
+
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-cream/10 text-gold-300 flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" />
@@ -189,25 +251,29 @@ export function ContactSection() {
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-maroon-900">
-                      Thank You, {form.name}!
+                      Inquiry Sent, {form.name}!
                     </h3>
                     <p className="mt-3 text-sm sm:text-base text-ink/80 max-w-md leading-relaxed">
-                      We&apos;ve received your inquiry with{" "}
+                      Your query has been emailed to our team at{" "}
+                      <span className="font-semibold text-maroon-900">
+                        {RECIPIENT_EMAIL}
+                      </span>
+                      . We&apos;ll get back to you at{" "}
                       <span className="font-semibold text-maroon-900">
                         {form.email}
                       </span>{" "}
-                      and{" "}
+                      or{" "}
                       <span className="font-semibold text-maroon-900">
                         {form.phone}
                       </span>
-                      . Our partnerships desk will connect with you shortly.
+                      .
                     </p>
                     <button
                       type="button"
                       onClick={handleReset}
                       className="mt-7 px-6 py-3 rounded-full bg-maroon-900 text-cream text-sm font-semibold hover:bg-maroon-800 transition-colors cursor-pointer"
                     >
-                      Send Another Message
+                      Send Another Inquiry
                     </button>
                   </motion.div>
                 ) : (
@@ -221,14 +287,32 @@ export function ContactSection() {
                     className="space-y-5"
                   >
                     <div>
-                      <h3 className="font-display text-2xl font-bold text-maroon-900">
-                        Contact Us
-                      </h3>
+                      <h2 className="font-display text-2xl font-bold text-maroon-900">
+                        Send Us a Message
+                      </h2>
                       <p className="text-sm text-ink/75 mt-1">
                         Fill in your details below to request a partnership
                         deck, sample menu, or central kitchen visit.
                       </p>
                     </div>
+
+                    {submitError && (
+                      <div className="p-4 rounded-2xl bg-maroon-900/10 border border-maroon-600/30 text-sm text-maroon-900 flex flex-col gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <AlertCircle className="w-4 h-4 text-maroon-600 shrink-0 mt-0.5" />
+                          <span>
+                            {submitError} You can also send it directly via your
+                            email app:
+                          </span>
+                        </div>
+                        <a
+                          href={mailtoHref}
+                          className="inline-flex items-center gap-1.5 font-semibold underline text-maroon-900 ml-6"
+                        >
+                          Email {RECIPIENT_EMAIL} directly
+                        </a>
+                      </div>
+                    )}
 
                     {/* Name (Required) */}
                     <div>
@@ -245,6 +329,7 @@ export function ContactSection() {
                           name="name"
                           type="text"
                           required
+                          disabled={submitting}
                           value={form.name}
                           onChange={(e) => {
                             setForm({ ...form, name: e.target.value });
@@ -252,7 +337,7 @@ export function ContactSection() {
                               setErrors({ ...errors, name: undefined });
                           }}
                           placeholder="e.g., Ananya Sharma"
-                          className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all ${
+                          className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all disabled:opacity-60 ${
                             errors.name
                               ? "border-maroon-600"
                               : "border-warm-border focus:border-maroon-900"
@@ -283,6 +368,7 @@ export function ContactSection() {
                             name="email"
                             type="email"
                             required
+                            disabled={submitting}
                             value={form.email}
                             onChange={(e) => {
                               setForm({ ...form, email: e.target.value });
@@ -290,7 +376,7 @@ export function ContactSection() {
                                 setErrors({ ...errors, email: undefined });
                             }}
                             placeholder="you@school.edu.in"
-                            className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all ${
+                            className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all disabled:opacity-60 ${
                               errors.email
                                 ? "border-maroon-600"
                                 : "border-warm-border focus:border-maroon-900"
@@ -319,6 +405,7 @@ export function ContactSection() {
                             name="phone"
                             type="tel"
                             required
+                            disabled={submitting}
                             value={form.phone}
                             onChange={(e) => {
                               setForm({ ...form, phone: e.target.value });
@@ -326,7 +413,7 @@ export function ContactSection() {
                                 setErrors({ ...errors, phone: undefined });
                             }}
                             placeholder="+91 98765 43210"
-                            className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all ${
+                            className={`w-full pl-11 pr-4 py-3 rounded-xl bg-cream border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-maroon-900/25 transition-all disabled:opacity-60 ${
                               errors.phone
                                 ? "border-maroon-600"
                                 : "border-warm-border focus:border-maroon-900"
@@ -358,12 +445,13 @@ export function ContactSection() {
                           id="contact-org"
                           name="organization"
                           type="text"
+                          disabled={submitting}
                           value={form.organization}
                           onChange={(e) =>
                             setForm({ ...form, organization: e.target.value })
                           }
                           placeholder="e.g., Principal / Parent Representative, Delhi Public School"
-                          className="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-warm-border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-maroon-900 focus:ring-2 focus:ring-maroon-900/25 transition-all"
+                          className="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-warm-border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-maroon-900 focus:ring-2 focus:ring-maroon-900/25 transition-all disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -385,22 +473,33 @@ export function ContactSection() {
                           id="contact-message"
                           name="message"
                           rows={3}
+                          disabled={submitting}
                           value={form.message}
                           onChange={(e) =>
                             setForm({ ...form, message: e.target.value })
                           }
                           placeholder="Tell us about your school, student strength, or preferred tasting date..."
-                          className="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-warm-border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-maroon-900 focus:ring-2 focus:ring-maroon-900/25 transition-all resize-none"
+                          className="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-warm-border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-maroon-900 focus:ring-2 focus:ring-maroon-900/25 transition-all resize-none disabled:opacity-60"
                         />
                       </div>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-maroon-900 text-cream font-semibold text-base shadow-[0_10px_28px_rgba(88,17,26,0.22)] hover:bg-maroon-800 active:scale-[0.99] transition-all cursor-pointer"
+                      disabled={submitting}
+                      className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-maroon-900 text-cream font-semibold text-base shadow-[0_10px_28px_rgba(88,17,26,0.22)] hover:bg-maroon-800 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      Submit Inquiry
-                      <Send className="w-4 h-4" />
+                      {submitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Sending Inquiry...
+                        </>
+                      ) : (
+                        <>
+                          Submit Inquiry
+                          <Send className="w-4 h-4" />
+                        </>
+                      )}
                     </button>
                   </motion.form>
                 )}

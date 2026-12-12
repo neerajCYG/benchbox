@@ -2,18 +2,17 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { ScrollProgressBar, EASE_SMOOTH } from "./MotionPrimitives";
 
 const NAV_LINKS = [
-  { label: "The Gap", href: "/#midday-reality" },
-  { label: "Nutrition", href: "/#nutrition" },
-  { label: "Science", href: "/#science" },
-  { label: "Lifecycle", href: "/#lifecycle" },
-  { label: "3-Week Menu", href: "/#menu-rotation" },
-  { label: "Hygiene", href: "/#hygiene" },
-  { label: "Founders", href: "/#founders" },
+  { label: "Home", href: "/" },
+  { label: "Nutrition & Science", href: "/nutrition" },
+  { label: "How It Works", href: "/how-it-works" },
+  { label: "3-Week Menu", href: "/menu" },
+  { label: "About Us", href: "/about" },
 ];
 
 export function BenchBoxMark({ className = "w-9 h-9" }: { className?: string }) {
@@ -55,6 +54,7 @@ export function BenchBoxMark({ className = "w-9 h-9" }: { className?: string }) 
 }
 
 export function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -64,6 +64,10 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -76,14 +80,19 @@ export function Navbar() {
     };
   }, [mobileOpen]);
 
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname?.startsWith(href);
+  };
+
   return (
     <>
       <ScrollProgressBar />
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-cream/92 backdrop-blur-md border-b border-warm-border/80 shadow-[0_6px_28px_rgba(88,17,26,0.07)] py-3"
-            : "bg-cream/70 backdrop-blur-sm py-4"
+            ? "bg-cream/95 backdrop-blur-md border-b border-warm-border/80 shadow-[0_6px_28px_rgba(88,17,26,0.07)] py-3"
+            : "bg-cream/85 backdrop-blur-md border-b border-warm-border/40 py-4"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -108,22 +117,33 @@ export function Navbar() {
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-1"
           >
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-3.5 py-2 text-sm font-medium text-ink/85 hover:text-maroon-900 rounded-full hover:bg-sand/70 transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`px-4 py-2 text-sm font-medium rounded-full transition-colors ${
+                    active
+                      ? "bg-maroon-900/10 text-maroon-900 font-semibold"
+                      : "text-ink/85 hover:text-maroon-900 hover:bg-sand/70"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Desktop CTA */}
+          {/* Desktop Contact Us CTA */}
           <div className="hidden lg:flex items-center gap-3">
             <Link
-              href="/#contact"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-maroon-900 text-cream text-sm font-semibold shadow-sm hover:bg-maroon-800 hover:shadow-md transition-all active:scale-[0.98]"
+              href="/contact"
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm transition-all active:scale-[0.98] ${
+                isActive("/contact")
+                  ? "bg-gold-300 text-maroon-950 ring-2 ring-maroon-900/20"
+                  : "bg-maroon-900 text-cream hover:bg-maroon-800 hover:shadow-md"
+              }`}
             >
               Contact Us
               <ArrowRight className="w-4 h-4" />
@@ -154,27 +174,38 @@ export function Navbar() {
             className="fixed inset-0 top-[64px] z-40 lg:hidden bg-cream/98 backdrop-blur-xl overflow-y-auto border-t border-warm-border"
           >
             <div className="px-6 py-8 flex flex-col gap-2 max-w-md mx-auto">
-              {NAV_LINKS.map((link, idx) => (
-                <motion.div
-                  key={link.href}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.04, duration: 0.25 }}
-                >
-                  <Link
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between py-3.5 px-4 rounded-xl font-display text-lg font-semibold text-maroon-900 hover:bg-sand/80 transition-colors"
+              {NAV_LINKS.map((link, idx) => {
+                const active = isActive(link.href);
+                return (
+                  <motion.div
+                    key={link.href}
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.04, duration: 0.25 }}
                   >
-                    {link.label}
-                    <ArrowRight className="w-4 h-4 text-gold-700" />
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center justify-between py-3.5 px-4 rounded-xl font-display text-lg font-semibold transition-colors ${
+                        active
+                          ? "bg-maroon-900 text-cream"
+                          : "text-maroon-900 hover:bg-sand/80"
+                      }`}
+                    >
+                      {link.label}
+                      <ArrowRight
+                        className={`w-4 h-4 ${
+                          active ? "text-gold-300" : "text-gold-700"
+                        }`}
+                      />
+                    </Link>
+                  </motion.div>
+                );
+              })}
 
               <div className="pt-6 mt-4 border-t border-warm-border">
                 <Link
-                  href="/#contact"
+                  href="/contact"
                   onClick={() => setMobileOpen(false)}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-maroon-900 text-cream text-base font-semibold shadow-md hover:bg-maroon-800 transition-colors"
                 >

@@ -122,14 +122,14 @@ export function HeroSection() {
             className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5"
           >
             <Link
-              href="/#contact"
+              href="/contact"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-maroon-900 text-cream font-semibold text-base shadow-[0_12px_30px_rgba(88,17,26,0.25)] hover:bg-maroon-800 hover:-translate-y-0.5 transition-all"
             >
               Partner With BenchBox
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/#lifecycle"
+              href="/how-it-works"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-sand/85 border border-warm-border text-maroon-900 font-semibold text-base hover:bg-oat transition-all"
             >
               Explore How It Works

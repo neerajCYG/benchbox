@@ -1,17 +1,15 @@
 import React from "react";
 import Link from "next/link";
-import { Award, ArrowUpRight } from "lucide-react";
+import { Award, ArrowUpRight, Mail } from "lucide-react";
 import { BenchBoxMark } from "./Navbar";
 
-const QUICK_LINKS = [
-  { label: "Home", href: "/#top" },
-  { label: "The Midday Gap", href: "/#midday-reality" },
-  { label: "Senior Nutrition", href: "/#nutrition" },
-  { label: "Science of Focus", href: "/#science" },
-  { label: "Service Lifecycle", href: "/#lifecycle" },
-  { label: "3-Week Menu", href: "/#menu-rotation" },
-  { label: "Hygiene & SOPs", href: "/#hygiene" },
-  { label: "Founders", href: "/#founders" },
+const PAGE_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Nutrition & Science", href: "/nutrition" },
+  { label: "How It Works", href: "/how-it-works" },
+  { label: "3-Week Menu", href: "/menu" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export function Footer() {
@@ -44,13 +42,13 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Pages */}
           <div className="md:col-span-4">
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300 mb-4">
-              Explore BenchBox
+              Pages
             </h3>
             <ul className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm text-cream/80">
-              {QUICK_LINKS.map((item) => (
+              {PAGE_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -72,9 +70,16 @@ export function Footer() {
               Serving Senior &amp; Higher Secondary schools (Ages 7–18) across
               Delhi NCR with 100% pure vegetarian &amp; Jain meals.
             </p>
+            <a
+              href="mailto:primeplatefoodsllp@gmail.com"
+              className="mt-3 inline-flex items-center gap-2 text-xs text-gold-300 hover:text-cream transition-colors break-all"
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              primeplatefoodsllp@gmail.com
+            </a>
             <div className="mt-5 flex flex-col gap-2.5">
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gold-300 text-maroon-950 font-bold text-sm hover:bg-cream transition-colors"
               >
                 Contact Us
@@ -85,9 +90,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-cream/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/60">
-          <p>
-            © {new Date().getFullYear()} BenchBox. All rights reserved.
-          </p>
+          <p>© {new Date().getFullYear()} BenchBox. All rights reserved.</p>
           <p>
             100% Pure Vegetarian • Dedicated Jain Stream • Food-Grade SS304
             Steel
