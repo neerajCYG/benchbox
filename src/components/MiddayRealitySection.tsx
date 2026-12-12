@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { asset } from "@/lib/assets";
 import { AlarmClock, ThermometerSnowflake, BatteryLow } from "lucide-react";
 import {
   FadeIn,
@@ -45,7 +46,7 @@ export function MiddayRealitySection() {
           <FadeIn className="lg:col-span-5 relative" x={-24} y={0}>
             <div className="relative rounded-[26px] overflow-hidden border border-warm-border shadow-[0_20px_55px_rgba(88,17,26,0.14)] bg-cream">
               <img
-                src="/images/morning-rush.jpg"
+                src={asset("/images/morning-rush.jpg")}
                 alt="Mother packing school tiffins during the 5:47 AM morning rush"
                 className="w-full h-[420px] sm:h-[520px] object-cover object-top"
               />

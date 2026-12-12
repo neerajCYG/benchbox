@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { asset } from "@/lib/assets";
 import { GraduationCap, Leaf, Sparkles, CheckCircle2, Quote } from "lucide-react";
 import {
   FadeIn,
@@ -84,7 +85,7 @@ export function NutritionSection() {
           <FadeIn className="lg:col-span-5" x={24} y={0}>
             <div className="relative rounded-[28px] overflow-hidden border border-warm-border shadow-[0_24px_60px_rgba(88,17,26,0.14)] bg-white">
               <img
-                src="/images/steel-tiffin.jpg"
+                src={asset("/images/steel-tiffin.jpg")}
                 alt="Vibrant pure-vegetarian compartmentalized SS304 stainless steel tiffin box"
                 className="w-full h-[460px] sm:h-[560px] object-cover object-center"
               />

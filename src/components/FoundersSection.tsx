@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { asset } from "@/lib/assets";
 import Link from "next/link";
 import { Building2, ArrowRight, Award } from "lucide-react";
 import {
@@ -14,13 +15,13 @@ const FOUNDERS = [
   {
     name: "Saurav Mandal",
     role: "Founder",
-    image: "/images/founder-saurav.jpg",
+    image: asset("/images/founder-saurav.jpg"),
     bio: "Experienced IT professional handling the digital backend and application workflow. Operates with hands-on experience running a cloud kitchen facility, providing direct understanding of recipe planning, kitchen operations, and meal prep logistics.",
   },
   {
     name: "Sachin Gandhi",
     role: "Co-Founder",
-    image: "/images/founder-sachin.jpg",
+    image: asset("/images/founder-sachin.jpg"),
     bio: "Commerce professional specializing in e-commerce logistics and supply chain management. Handles operational infrastructure, local procurement networks, and daily hyper-local delivery drop-offs across Delhi NCR. Also successfully operates consumer retail brand Butterthief.",
   },
 ];

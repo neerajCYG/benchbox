@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import { asset } from "@/lib/assets";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
@@ -34,7 +35,7 @@ export function HeroSection() {
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
-        style={{ backgroundImage: "url('/images/bokeh-bg.jpg')" }}
+        style={{ backgroundImage: `url('${asset("/images/bokeh-bg.jpg")}')` }}
       />
       <div
         aria-hidden="true"
@@ -147,7 +148,7 @@ export function HeroSection() {
           <div className="relative rounded-[28px] overflow-hidden border border-warm-border shadow-[0_24px_70px_rgba(88,17,26,0.16)] bg-sand aspect-[16/10] sm:aspect-[16/9]">
             <motion.img
               style={{ y: imgY }}
-              src="/images/students-lunch.jpg"
+              src={asset("/images/students-lunch.jpg")}
               alt="Students enjoying warm pure-vegetarian BenchBox meals in stainless steel tiffins"
               className="w-full h-[115%] object-cover object-center -mt-[5%]"
             />
