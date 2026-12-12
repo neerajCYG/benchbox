@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FAF3E3;
+  --color-sand: #F2E5CF;
+  --color-oat: #EFE0C6;
+  --color-warm-border: #DFCBB0;
+
+  --color-maroon-950: #3D0B12;
+  --color-maroon-900: #58111A;
+  --color-maroon-800: #6E1823;
+  --color-maroon-700: #7A1C28;
+  --color-maroon-600: #A33340;
+
+  --color-gold-700: #9E7818;
+  --color-gold-300: #F2D583;
+
+  --color-ink: #3E3533;
+  --color-slate-700: #54636E;
+  --color-slate-500: #647584;
+  --color-slate-200: #CDDFEE;
+
+  --font-serif: var(--font-noto-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background-color: #FAF3E3;
+  color: #3E3533;
+  font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #58111A;
+  color: #FAF3E3;
+}
+
+/* Custom subtle warm scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F2E5CF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7A1C28;
+  border-radius: 9999px;
+  border: 2px solid #F2E5CF;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #58111A;
+}
+
+.font-display {
+  font-family: var(--font-noto-serif), Georgia, serif;
+}
